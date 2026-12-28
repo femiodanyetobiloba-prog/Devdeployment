@@ -1,0 +1,38 @@
+name: DevDeployment CI
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Test application
+        run: |
+          python - <<'PY'
+          from app import app
+
+          client = app.test_client()
+
+          assert client.get("/").status_code == 200
+          assert client.get("/notes").status_code == 200
+          assert client.get("/health").status_code == 200
+
+          print("All tests passed")
+          PY
+
+      - name: Build Docker image
+        run: docker build -t devdeployment .
