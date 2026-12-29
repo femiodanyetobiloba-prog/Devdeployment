@@ -8,6 +8,21 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: testuser
+          POSTGRES_PASSWORD: testpassword
+          POSTGRES_DB: testdb
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U testuser -d testdb"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -21,15 +36,22 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Test application
+        env:
+          DATABASE_URL: postgresql://testuser:testpassword@localhost:5432/testdb
         run: |
           python - <<'PY'
-          from app import app
+          from app import app, init_db
 
+          init_db()
           client = app.test_client()
 
           assert client.get("/").status_code == 200
-          assert client.get("/notes").status_code == 200
           assert client.get("/health").status_code == 200
+          assert client.get("/notes").status_code == 200
+
+          response = client.post("/notes", json={"note": "CI test"})
+          assert response.status_code == 201
+          assert "CI test" in client.get("/notes").get_json()
 
           print("All tests passed")
           PY

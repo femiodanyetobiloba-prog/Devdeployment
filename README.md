@@ -11,25 +11,44 @@ This is a simple Flask application that I packaged using Docker.
 
 ## How to Run the Application
 
-Build the image:
+For first-time setup, create a .env file:
 
 ```bash
-docker build -t devdeployment .
+cp .env.example .env
 ```
 
-Run the container:
+Set your database password in .env.
+
+Start both services:
 
 ```bash
-docker run -d --name devapp -p 8000:8000 devdeployment
+docker compose up --build -d
 ```
 
-Open http://localhost:8000 in your browser.
+Check the containers:
+
+```bash
+docker compose ps
+```
+
+Stop the services:
+
+```bash
+docker compose down
+```
+
+## Docker Compose Services
+
+- app: Runs the Flask application.
+- db: Runs PostgreSQL and stores notes using a named volume.
 
 ## Application Routes
 
-- / - Welcome page
-- /notes - Displays notes
-- /health - Checks the application status
+- GET / - Welcome page
+- GET /notes - Retrieve notes
+- POST /notes - Save a note
+- GET /health - Check application status
+
 ## Internship
 
 This project was built during the remote [DevOps internship](https://www.skill-me-intern.in/internships/devops?utm_source=github&utm_medium=readme&utm_campaign=project_readme) at [SkillMe](https://www.skill-me-intern.in/?utm_source=github&utm_medium=readme). Each weekly milestone was reviewed and approved by the SkillMe team.
